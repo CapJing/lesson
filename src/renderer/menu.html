@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>窗口之外</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="titlebar">
+        <div class="titlebar-brand">
+          <span class="brand-mark">▣</span>
+          <span class="brand-name" data-i18n="app.title"></span>
+          <span class="brand-sub">OUT OF THE WINDOW</span>
+        </div>
+        <div class="titlebar-right">
+          <button
+            class="help-chip"
+            id="btn-help"
+            data-i18n-title="menu.help"
+            aria-label="help"
+          >
+            <span class="help-chip-mark">?</span>
+            <span data-i18n="menu.help"></span>
+          </button>
+          <span class="db-chip" title="MySQL · window_outside">
+            <span class="db-dot"></span>
+            <span data-i18n="menu.dbConnected"></span>
+          </span>
+          <button
+            class="win-btn"
+            id="btn-min"
+            data-i18n-title="menu.minimize"
+            aria-label="minimize"
+          >
+            ─
+          </button>
+          <button
+            class="win-btn close"
+            id="btn-close"
+            data-i18n-title="menu.close"
+            aria-label="close"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="profile-card">
+            <div class="profile-label" data-i18n="menu.playingAs"></div>
+            <select id="profile-select" class="profile-select"></select>
+            <button id="btn-new-profile" class="ghost-btn">
+              ＋ <span data-i18n="menu.newProfile"></span>
+            </button>
+          </div>
+
+          <nav class="nav">
+            <button class="nav-btn active" data-view="levels">
+              <span class="nav-ico">▦</span>
+              <span data-i18n="menu.levels"></span>
+            </button>
+            <button class="nav-btn" data-view="achievements">
+              <span class="nav-ico">✦</span>
+              <span data-i18n="menu.achievements"></span>
+            </button>
+            <button class="nav-btn" data-view="settings">
+              <span class="nav-ico">⚙</span>
+              <span data-i18n="menu.settings"></span>
+            </button>
+          </nav>
+
+          <div class="side-progress">
+            <div class="side-progress-num" id="side-progress"></div>
+            <div class="progress-track">
+              <div class="progress-fill" id="side-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="side-foot">OUT OF THE WINDOW · v1.0.0</div>
+        </aside>
+
+        <main class="content">
+          <section id="view-levels" class="view">
+            <div class="view-head">
+              <div>
+                <h1 data-i18n="menu.levels"></h1>
+                <p class="subtitle" data-i18n="app.subtitle"></p>
+              </div>
+            </div>
+            <div id="levels-summary" class="levels-summary hidden"></div>
+            <div id="daily-banner" class="daily-banner"></div>
+            <div id="level-grid" class="level-grid"></div>
+          </section>
+
+          <section id="view-achievements" class="view hidden">
+            <div class="view-head">
+              <h1 data-i18n="menu.achievements"></h1>
+            </div>
+            <div id="achievement-summary" class="achievement-summary"></div>
+            <div id="achievement-list" class="achievement-list"></div>
+          </section>
+
+          <section id="view-settings" class="view hidden">
+            <div class="view-head">
+              <h1 data-i18n="menu.settings"></h1>
+            </div>
+            <div id="settings-panel" class="settings-panel"></div>
+          </section>
+          <footer class="content-footer" data-i18n="menu.footer"></footer>
+        </main>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+      <div id="modal-root" class="modal-root hidden"></div>
+    </div>
+    <script type="module" src="./menu.ts"></script>
+  </body>
+</html>

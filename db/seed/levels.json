@@ -1,0 +1,1135 @@
+{
+  "levels": [
+    {
+      "slug": "level-01",
+      "titleKey": "level.1.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 268,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-02",
+      "titleKey": "level.2.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s1",
+              "x": 190,
+              "y": 204,
+              "width": 36,
+              "height": 12
+            }
+          ],
+          "doors": [],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 268,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-03",
+      "titleKey": "level.3.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 352,
+          "y": 14
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-04",
+      "titleKey": "level.4.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 346,
+          "y": -50
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            },
+            {
+              "x": 180,
+              "y": 150,
+              "width": 140,
+              "height": 16,
+              "kind": "platform"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 88,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-05",
+      "titleKey": "level.5.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 340,
+          "y": 12
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k1",
+              "x": 150,
+              "y": 186,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-06",
+      "titleKey": "level.6.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 342,
+          "y": 14
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64,
+              "locked": true
+            }
+          ],
+          "keys": [],
+          "buttons": [
+            {
+              "id": "btn-a",
+              "targetDoorId": "a-right",
+              "x": 140,
+              "y": 204,
+              "width": 34,
+              "height": 12
+            }
+          ]
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-07",
+      "titleKey": "level.7.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 342,
+          "y": 10
+        },
+        {
+          "roomId": "r-c",
+          "x": 656,
+          "y": -14
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            },
+            {
+              "id": "b-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k-mid",
+              "x": 150,
+              "y": 186,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-c",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "c-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-08",
+      "titleKey": "level.8.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            },
+            {
+              "x": 260,
+              "y": 160,
+              "width": 60,
+              "height": 16,
+              "kind": "platform"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s1",
+              "x": 140,
+              "y": 204,
+              "width": 36,
+              "height": 12
+            }
+          ],
+          "doors": [],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 270,
+            "y": 116,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-09",
+      "titleKey": "level.9.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 350,
+          "y": -52
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            },
+            {
+              "x": 170,
+              "y": 150,
+              "width": 150,
+              "height": 16,
+              "kind": "platform"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 88,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k1",
+              "x": 230,
+              "y": 122,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-10",
+      "titleKey": "level.10.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 346,
+          "y": 12
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s1",
+              "x": 150,
+              "y": 204,
+              "width": 32,
+              "height": 12
+            }
+          ],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k1",
+              "x": 250,
+              "y": 186,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s2",
+              "x": 130,
+              "y": 204,
+              "width": 32,
+              "height": 12
+            }
+          ],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k2",
+              "x": 230,
+              "y": 186,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": [],
+          "exit": {
+            "x": 274,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-11",
+      "titleKey": "level.11.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 344,
+          "y": 40
+        },
+        {
+          "roomId": "r-c",
+          "x": 648,
+          "y": 20
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": []
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            },
+            {
+              "x": 0,
+              "y": 150,
+              "width": 100,
+              "height": 16,
+              "kind": "platform"
+            },
+            {
+              "x": 220,
+              "y": 150,
+              "width": 100,
+              "height": 16,
+              "kind": "platform"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 88,
+              "height": 64
+            },
+            {
+              "id": "b-right",
+              "side": "right",
+              "y": 88,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k1",
+              "x": 60,
+              "y": 122,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-c",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "c-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    },
+    {
+      "slug": "level-12",
+      "titleKey": "level.12.title",
+      "startRoomId": "r-a",
+      "spawn": {
+        "x": 24,
+        "y": 190
+      },
+      "tolerance": 10,
+      "initialWindows": [
+        {
+          "roomId": "r-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "roomId": "r-b",
+          "x": 340,
+          "y": 10
+        },
+        {
+          "roomId": "r-c",
+          "x": 640,
+          "y": -36
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-a",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s1",
+              "x": 140,
+              "y": 204,
+              "width": 32,
+              "height": 12
+            }
+          ],
+          "doors": [
+            {
+              "id": "a-right",
+              "side": "right",
+              "y": 152,
+              "height": 64,
+              "locked": true
+            }
+          ],
+          "keys": [
+            {
+              "id": "k1",
+              "x": 236,
+              "y": 186,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": [
+            {
+              "id": "btn-a",
+              "targetDoorId": "a-right",
+              "x": 70,
+              "y": 204,
+              "width": 34,
+              "height": 12
+            }
+          ]
+        },
+        {
+          "id": "r-b",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            },
+            {
+              "x": 180,
+              "y": 150,
+              "width": 140,
+              "height": 16,
+              "kind": "platform"
+            }
+          ],
+          "spikes": [],
+          "doors": [
+            {
+              "id": "b-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            },
+            {
+              "id": "b-right",
+              "side": "right",
+              "y": 88,
+              "height": 64
+            }
+          ],
+          "keys": [
+            {
+              "id": "k2",
+              "x": 230,
+              "y": 122,
+              "width": 18,
+              "height": 18
+            }
+          ],
+          "buttons": []
+        },
+        {
+          "id": "r-c",
+          "width": 320,
+          "height": 240,
+          "platforms": [
+            {
+              "x": 0,
+              "y": 216,
+              "width": 320,
+              "height": 24,
+              "kind": "ground"
+            }
+          ],
+          "spikes": [
+            {
+              "id": "s2",
+              "x": 120,
+              "y": 204,
+              "width": 32,
+              "height": 12
+            }
+          ],
+          "doors": [
+            {
+              "id": "c-left",
+              "side": "left",
+              "y": 152,
+              "height": 64
+            }
+          ],
+          "keys": [],
+          "buttons": [],
+          "exit": {
+            "x": 266,
+            "y": 172,
+            "width": 30,
+            "height": 44
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "out-of-the-window",
+  "version": "1.0.0",
+  "description": "《窗口之外》桌面单机解谜游戏：拖动房间窗口对齐门洞，让角色跨窗口通关。",
+  "author": "Out of the Window Team",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build:main": "esbuild src/main/index.ts --bundle --platform=node --format=cjs --target=node20 --external:electron --external:mysql2 --outfile=dist/main/index.js",
+    "build:preload": "esbuild src/preload/index.ts --bundle --platform=node --format=cjs --target=node20 --external:electron --outfile=dist/preload/index.js",
+    "build:renderer": "vite build --config vite.renderer.config.ts",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "dev": "npm run start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "package": "npm run build && electron-builder --dir",
+    "web:dev": "next dev",
+    "web:build": "next build",
+    "web:start": "next start"
+  },
+  "dependencies": {
+    "mysql2": "^3.15.3",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^4.0.16",
+    "electron": "^39.2.4",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.27.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.49.0",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.16"
+  },
+  "build": {
+    "appId": "edu.course.outofwindow",
+    "productName": "窗口之外",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "node_modules/mysql2/**/*",
+      "db/schema.sql",
+      "db/migrations/**/*",
+      "db/seed/**/*"
+    ],
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "Game"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  }
+}

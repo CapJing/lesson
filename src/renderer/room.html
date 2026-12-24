@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>窗口之外 · Room</title>
+  </head>
+  <body>
+    <div class="room-shell">
+      <header class="room-header">
+        <div class="drag-zone" title="">
+          <div class="header-row">
+            <span class="room-title" id="header-title">Room</span>
+            <span class="room-badge" id="header-badge"></span>
+          </div>
+          <div class="header-stats" id="header-stats"></div>
+        </div>
+        <div class="room-actions">
+          <button class="icon-btn" id="btn-hint">?</button>
+          <button class="icon-btn" id="btn-undo">↶</button>
+          <button class="icon-btn" id="btn-restart">↻</button>
+          <button class="icon-btn" id="btn-menu">✕</button>
+        </div>
+      </header>
+      <div class="stage" id="stage">
+        <canvas id="room-canvas" width="320" height="240"></canvas>
+        <div id="quiz-gate" class="quiz-gate hidden"></div>
+        <div id="hint-banner" class="hint-banner hidden">
+          <span class="hint-mark">✦</span>
+          <div class="hint-copy">
+            <div id="hint-text" class="hint-text"></div>
+            <div class="hint-keys" id="hint-keys"></div>
+          </div>
+        </div>
+        <div id="room-flash" class="room-flash"></div>
+        <div id="room-toast" class="room-toast hidden"></div>
+        <div id="result-overlay" class="result-overlay hidden"></div>
+      </div>
+    </div>
+    <script type="module" src="./room.ts"></script>
+  </body>
+</html>

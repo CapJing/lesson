@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+coverage/
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Next.js
+.next/
+out/
