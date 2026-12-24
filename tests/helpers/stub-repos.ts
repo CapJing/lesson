@@ -4,8 +4,6 @@ import type {
   LevelRecord,
   PlayerInfo,
   ProgressEntry,
-  QuizAttemptRecord,
-  QuizQuestionRecord,
   Repositories,
   RunRecord,
 } from '../../src/app/ports';
@@ -17,55 +15,7 @@ const ACHIEVEMENT_CODES = [
   ['quick-clear', 'achievement.quickClear.title', 'achievement.quickClear.desc'],
   ['window-master', 'achievement.windowMaster.title', 'achievement.windowMaster.desc'],
   ['all-clear', 'achievement.allClear.title', 'achievement.allClear.desc'],
-  ['quiz-ace', 'achievement.quizAce.title', 'achievement.quizAce.desc'],
 ] as const;
-
-const QUIZ_QUESTIONS: QuizQuestionRecord[] = [
-  {
-    id: 1,
-    code: 'stub-db',
-    category: 'database',
-    difficulty: 1,
-    prompt: 'MySQL 默认端口是？',
-    options: ['3306', '3307', '5432', '6379'],
-    answerIndex: 0,
-    explanation: 'MySQL 默认使用 3306 端口。',
-    sortOrder: 1,
-  },
-  {
-    id: 2,
-    code: 'stub-code',
-    category: 'code',
-    difficulty: 1,
-    prompt: '二进制 1011 的十进制是？',
-    options: ['9', '10', '11', '12'],
-    answerIndex: 2,
-    explanation: '1011₂ = 11。',
-    sortOrder: 2,
-  },
-  {
-    id: 3,
-    code: 'stub-computer',
-    category: 'computer',
-    difficulty: 1,
-    prompt: '1 KB 等于多少字节？',
-    options: ['1000', '1024', '512', '2048'],
-    answerIndex: 1,
-    explanation: '1 KB = 1024 B。',
-    sortOrder: 3,
-  },
-  {
-    id: 4,
-    code: 'stub-game',
-    category: 'game',
-    difficulty: 1,
-    prompt: '撤销的快捷键是？',
-    options: ['Ctrl+Z', 'Ctrl+R', 'Ctrl+C', 'Ctrl+X'],
-    answerIndex: 0,
-    explanation: 'Ctrl+Z 撤销。',
-    sortOrder: 4,
-  },
-];
 
 /** 内存版仓储桩，用于不依赖 MySQL 的应用层测试。 */
 export function createRepositoriesStub(): Repositories {
@@ -82,8 +32,6 @@ export function createRepositoriesStub(): Repositories {
   const settings = new Map<number, Record<string, string>>();
   const unlocked = new Set<string>();
   const daily = new Map<string, DailyRecord>();
-  const quizAttempts: QuizAttemptRecord[] = [];
-  let nextQuizAttemptId = 1;
   const progressKey = (playerId: number, levelId: number) => `${playerId}:${levelId}`;
 
   return {
@@ -223,39 +171,6 @@ export function createRepositoriesStub(): Repositories {
       },
       async create(record: DailyRecord) {
         daily.set(record.date, { ...record });
-      },
-    },
-    quiz: {
-      async listQuestions(): Promise<QuizQuestionRecord[]> {
-        return QUIZ_QUESTIONS.map((question) => ({
-          ...question,
-          options: [...question.options],
-        }));
-      },
-      async addAttempt(input) {
-        quizAttempts.push({
-          id: nextQuizAttemptId,
-          ...input,
-          createdAt: '2026-12-17 12:00:00',
-        });
-        nextQuizAttemptId += 1;
-      },
-      async listAttempts(playerId: number, limit = 5) {
-        return quizAttempts
-          .filter((attempt) => attempt.playerId === playerId)
-          .slice(-limit)
-          .reverse()
-          .map((attempt) => ({ ...attempt }));
-      },
-      async bestScore(playerId: number) {
-        const scores = quizAttempts
-          .filter((attempt) => attempt.playerId === playerId)
-          .map((attempt) => attempt.score);
-        return scores.length > 0 ? Math.max(...scores) : null;
-      },
-      async attemptsCount(playerId: number) {
-        return quizAttempts.filter((attempt) => attempt.playerId === playerId)
-          .length;
       },
     },
   };

@@ -58,6 +58,7 @@ export type MenuAction =
   | { type: 'setLanguage'; language: Language }
   | { type: 'setTheme'; theme: ThemeName }
   | { type: 'setNotifications'; enabled: boolean }
+  | { type: 'setAlwaysOnTop'; enabled: boolean }
   | { type: 'startLevel'; slug: string }
   | { type: 'startDaily' };
 
@@ -79,30 +80,7 @@ export interface ResultSnapshot {
   usedUndo: boolean;
   completedCount: number;
   totalLevels: number;
-  quizFirstTry?: boolean;
   saveFailed?: boolean;
-}
-
-export interface QuizGateQuestionView {
-  code: string;
-  category: string;
-  difficulty: number;
-  prompt: string;
-  options: string[];
-}
-
-export interface QuizGateSnapshot {
-  roomId: string;
-  question: QuizGateQuestionView;
-  questionTimeMs: number;
-  remainingMs: number;
-  revealed: boolean;
-  selectedIndex: number | null;
-  correct: boolean | null;
-  timedOut: boolean;
-  correctIndex: number | null;
-  explanation: string | null;
-  attempt: number;
 }
 
 export interface GameSnapshot {
@@ -127,7 +105,6 @@ export interface GameSnapshot {
   focusedRoomId: string | null;
   theme: ThemeName;
   language: Language;
-  quizGate?: QuizGateSnapshot | null;
   result: ResultSnapshot | null;
 }
 
@@ -143,9 +120,7 @@ export type RoomAction =
   | { type: 'restart' }
   | { type: 'menu' }
   | { type: 'next' }
-  | { type: 'retry' }
-  | { type: 'quizAnswer'; optionIndex: number }
-  | { type: 'quizNext' };
+  | { type: 'retry' };
 
 export type LevelRecordWithConfig = LevelRecord;
 

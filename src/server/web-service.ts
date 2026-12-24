@@ -38,21 +38,14 @@ async function buildBootstrap(db: DatabaseContext): Promise<WebBootstrap> {
   const repos = db.repositories;
   const player = await repos.players.getActive();
   if (!player) throw new Error('没有可用的玩家档案');
-  const [
-    players,
-    levelRecords,
-    progressList,
-    achievements,
-    rawSettings,
-    questionRecords,
-  ] = await Promise.all([
-    repos.players.list(),
-    repos.levels.list(),
-    repos.progress.listByPlayer(player.id),
-    repos.achievements.listForPlayer(player.id),
-    repos.settings.getAll(player.id),
-    repos.quiz.listQuestions(),
-  ]);
+  const [players, levelRecords, progressList, achievements, rawSettings] =
+    await Promise.all([
+      repos.players.list(),
+      repos.levels.list(),
+      repos.progress.listByPlayer(player.id),
+      repos.achievements.listForPlayer(player.id),
+      repos.settings.getAll(player.id),
+    ]);
   const progressByLevel = new Map(progressList.map((item) => [item.levelId, item]));
   const levels = levelRecords.map((level) => {
     const progress = progressByLevel.get(level.id);
@@ -105,17 +98,7 @@ async function buildBootstrap(db: DatabaseContext): Promise<WebBootstrap> {
     rooms: level.rooms,
     sortOrder: level.sortOrder,
   }));
-  const questions = questionRecords.map((question) => ({
-    id: question.id,
-    code: question.code,
-    category: question.category,
-    difficulty: question.difficulty,
-    prompt: question.prompt,
-    options: [...question.options],
-    answerIndex: question.answerIndex,
-    explanation: question.explanation,
-  }));
-  return { menu, levels: webLevels, questions };
+  return { menu, levels: webLevels };
 }
 
 export async function getWebBootstrap(): Promise<WebBootstrap> {
@@ -174,6 +157,16 @@ export async function applyMenuAction(
         );
         break;
       }
+      case 'setAlwaysOnTop': {
+        const player = await repos.players.getActive();
+        if (!player) throw new Error('没有可用的玩家档案');
+        await repos.settings.set(
+          player.id,
+          'alwaysOnTop',
+          serializeSettingValue(Boolean(action.enabled)),
+        );
+        break;
+      }
       default:
         break;
     }
@@ -208,42 +201,6 @@ export async function completeWebLevel(
     result,
     { usedUndo },
   );
-  const quizFirstTry = Boolean(input.quizFirstTry);
-  const quizAttempted =
-    input.quizFirstTry !== undefined || input.quizAttempt !== undefined;
-  if (quizAttempted) {
-    if (quizFirstTry) {
-      try {
-        const unlocked = await repos.achievements.unlock(player.id, 'quiz-ace');
-        if (unlocked && !outcome.newAchievements.includes('quiz-ace')) {
-          outcome.newAchievements.push('quiz-ace');
-        }
-      } catch (error) {
-        console.error('解锁答题成就失败:', error);
-      }
-    }
-    const quizCategory = String(input.quizCategory ?? 'mixed');
-    const allowedCategories = new Set([
-      'mixed',
-      'computer',
-      'database',
-      'code',
-      'game',
-    ]);
-    try {
-      await repos.quiz.addAttempt({
-        playerId: player.id,
-        category: allowedCategories.has(quizCategory) ? quizCategory : 'mixed',
-        totalQuestions: 1,
-        correctCount: 1,
-        score: quizFirstTry ? 100 : 60,
-        maxStreak: 0,
-        durationMs: clampInt(input.quizDurationMs, 0, 86_400_000),
-      });
-    } catch (error) {
-      console.error('保存关卡答题记录失败:', error);
-    }
-  }
   const next = await repos.levels.getNext(level.id);
   const snapshot: ResultSnapshot = {
     levelSlug: level.slug,
@@ -261,7 +218,6 @@ export async function completeWebLevel(
     usedUndo,
     completedCount: outcome.completedCount,
     totalLevels: outcome.totalLevels,
-    ...(quizFirstTry ? { quizFirstTry: true } : {}),
   };
   const bootstrap = await buildBootstrap(db);
   return { result: snapshot, menu: bootstrap.menu };

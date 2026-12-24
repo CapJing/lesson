@@ -1,4 +1,12 @@
-import { BrowserWindow, Menu, Notification, app, dialog, ipcMain } from 'electron';
+import {
+  BrowserWindow,
+  Menu,
+  Notification,
+  app,
+  dialog,
+  globalShortcut,
+  ipcMain,
+} from 'electron';
 import { dirname, join } from 'node:path';
 import type { Pool } from 'mysql2/promise';
 import { initDatabase } from '../infra/bootstrap';
@@ -18,11 +26,48 @@ import { MenuController } from './menu-controller';
 let pool: Pool | null = null;
 let menuController: MenuController | null = null;
 let gameController: GameController | null = null;
+let stealthHidden = false;
+let focusPauseTimer: NodeJS.Timeout | null = null;
 
+const STEALTH_SHORTCUT = 'CommandOrControl+Shift+H';
 const HAS_SINGLE_INSTANCE_LOCK = app.requestSingleInstanceLock();
 if (!HAS_SINGLE_INSTANCE_LOCK) {
   app.quit();
 }
+
+function toggleStealth(): void {
+  stealthHidden = !stealthHidden;
+  if (stealthHidden) {
+    gameController?.setPaused(true);
+    gameController?.setWindowsVisible(false);
+    menuController?.hide();
+    return;
+  }
+  if (gameController?.hasActiveGame()) {
+    gameController.setWindowsVisible(true);
+    gameController.setPaused(false);
+  } else {
+    void menuController?.showAndPush();
+  }
+}
+
+app.on('browser-window-blur', () => {
+  if (focusPauseTimer) clearTimeout(focusPauseTimer);
+  focusPauseTimer = setTimeout(() => {
+    focusPauseTimer = null;
+    if (!stealthHidden && !BrowserWindow.getFocusedWindow()) {
+      gameController?.setPaused(true);
+    }
+  }, 90);
+});
+
+app.on('browser-window-focus', () => {
+  if (focusPauseTimer) {
+    clearTimeout(focusPauseTimer);
+    focusPauseTimer = null;
+  }
+  if (!stealthHidden) gameController?.setPaused(false);
+});
 
 function maybeNotifyDaily(menu: MenuController): void {
   try {
@@ -115,6 +160,10 @@ async function bootstrap(): Promise<void> {
 
 if (HAS_SINGLE_INSTANCE_LOCK) {
   app.on('second-instance', () => {
+    if (stealthHidden) {
+      toggleStealth();
+      return;
+    }
     const window = menuController?.getWindow();
     if (window) {
       window.show();
@@ -123,6 +172,10 @@ if (HAS_SINGLE_INSTANCE_LOCK) {
   });
 
   app.whenReady().then(() => {
+    const registered = globalShortcut.register(STEALTH_SHORTCUT, toggleStealth);
+    if (!registered) {
+      console.warn(`摸鱼快捷键注册失败: ${STEALTH_SHORTCUT}`);
+    }
     void bootstrap();
   });
 
@@ -135,6 +188,8 @@ if (HAS_SINGLE_INSTANCE_LOCK) {
   });
 
   app.on('will-quit', () => {
+    if (focusPauseTimer) clearTimeout(focusPauseTimer);
+    globalShortcut.unregisterAll();
     const currentPool = pool;
     pool = null;
     if (currentPool) {

@@ -4,7 +4,7 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { ProgressService } from '../../src/app/progress';
 import { initDatabase } from '../../src/infra/bootstrap';
 import { runMigrations } from '../../src/infra/db/migrator';
-import { seedLevels, seedQuiz } from '../../src/infra/db/seed';
+import { seedLevels } from '../../src/infra/db/seed';
 import {
   DB_ENABLED,
   resetBusinessData,
@@ -15,9 +15,6 @@ import {
 
 describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
   let db: TestDatabase;
-
-  const asSet = (values: string[]): string[] =>
-    [...new Set(values)].sort((a, b) => a.localeCompare(b));
 
   beforeAll(async () => {
     db = await setupTestDatabase();
@@ -31,7 +28,7 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
     await resetBusinessData(db.pool);
   });
 
-  it('从空库执行迁移后生成 11 张业务表与迁移记录', async () => {
+  it('从空库执行迁移后生成 9 张业务表与迁移记录', async () => {
     const [tableRows] = await db.pool.query<RowDataPacket[]>('SHOW TABLES');
     const tables = tableRows
       .map((row) => String(Object.values(row)[0]))
@@ -44,8 +41,6 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
         'levels',
         'player_achievements',
         'players',
-        'quiz_attempts',
-        'quiz_questions',
         'run_history',
         'schema_migrations',
         'settings',
@@ -58,7 +53,6 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
     expect(migrationRows.map((row) => String(row.version))).toEqual([
       '001_init',
       '002_seed_achievements',
-      '003_add_quiz',
     ]);
   });
 
@@ -69,11 +63,7 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
     );
     expect(result.applied).toEqual([]);
     expect(result.skipped).toEqual(
-      expect.arrayContaining([
-        '001_init',
-        '002_seed_achievements',
-        '003_add_quiz',
-      ]),
+      expect.arrayContaining(['001_init', '002_seed_achievements']),
     );
   });
 
@@ -184,83 +174,13 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
   it('成就目录存在，解锁幂等', async () => {
     const player = await db.repositories.players.create('收集者');
     const all = await db.repositories.achievements.listForPlayer(player.id);
-    expect(all).toHaveLength(6);
+    expect(all).toHaveLength(5);
     expect(all.every((a) => a.unlockedAt === null)).toBe(true);
     expect(await db.repositories.achievements.unlock(player.id, 'first-clear')).toBe(true);
     expect(await db.repositories.achievements.unlock(player.id, 'first-clear')).toBe(false);
     expect(await db.repositories.achievements.unlock(player.id, 'nope')).toBe(false);
     const after = await db.repositories.achievements.listForPlayer(player.id);
     expect(after.find((a) => a.code === 'first-clear')?.unlockedAt).not.toBeNull();
-  });
-
-  it('答题题库种子导入 32 题且重复导入幂等', async () => {
-    const count = await seedQuiz(db.pool, process.cwd());
-    expect(count).toBe(32);
-    await seedQuiz(db.pool, process.cwd());
-    const questions = await db.repositories.quiz.listQuestions();
-    expect(questions).toHaveLength(32);
-    expect(asSet(questions.map((question) => question.category))).toEqual(
-      asSet(['computer', 'database', 'code', 'game']),
-    );
-    for (const question of questions) {
-      expect(question.options).toHaveLength(4);
-      expect(
-        question.answerIndex >= 0 &&
-          question.answerIndex < question.options.length,
-      ).toBe(true);
-      expect(question.explanation.length).toBeGreaterThan(0);
-    }
-    expect(questions[0].options[questions[0].answerIndex]).toBe('中央处理器');
-  });
-
-  it('答题记录可写入、按档案隔离并统计最佳分与次数', async () => {
-    const playerA = await db.repositories.players.create('答题甲');
-    const playerB = await db.repositories.players.create('答题乙');
-    expect(await db.repositories.quiz.bestScore(playerA.id)).toBeNull();
-    expect(await db.repositories.quiz.attemptsCount(playerA.id)).toBe(0);
-
-    await db.repositories.quiz.addAttempt({
-      playerId: playerA.id,
-      category: 'mixed',
-      totalQuestions: 6,
-      correctCount: 4,
-      score: 520,
-      maxStreak: 2,
-      durationMs: 31_500,
-    });
-    await db.repositories.quiz.addAttempt({
-      playerId: playerA.id,
-      category: 'database',
-      totalQuestions: 6,
-      correctCount: 5,
-      score: 710,
-      maxStreak: 3,
-      durationMs: 28_400,
-    });
-    await db.repositories.quiz.addAttempt({
-      playerId: playerB.id,
-      category: 'code',
-      totalQuestions: 6,
-      correctCount: 3,
-      score: 390,
-      maxStreak: 1,
-      durationMs: 45_000,
-    });
-
-    expect(await db.repositories.quiz.bestScore(playerA.id)).toBe(710);
-    expect(await db.repositories.quiz.attemptsCount(playerA.id)).toBe(2);
-    expect(await db.repositories.quiz.bestScore(playerB.id)).toBe(390);
-    const recent = await db.repositories.quiz.listAttempts(playerA.id, 1);
-    expect(recent).toHaveLength(1);
-    expect(recent[0]).toMatchObject({
-      playerId: playerA.id,
-      category: 'database',
-      correctCount: 5,
-      score: 710,
-      maxStreak: 3,
-      durationMs: 28_400,
-    });
-    expect(await db.repositories.quiz.listAttempts(999_999)).toEqual([]);
   });
 
   it('每日挑战记录按日期唯一读取', async () => {
@@ -326,11 +246,8 @@ describe.skipIf(!DB_ENABLED)('MySQL 数据层集成测试', () => {
         expect(active?.isActive).toBe(true);
         expect(await context.repositories.levels.list()).toHaveLength(12);
         expect(
-          await context.repositories.quiz.listQuestions(),
-        ).toHaveLength(32);
-        expect(
           await context.repositories.achievements.listForPlayer(active!.id),
-        ).toHaveLength(6);
+        ).toHaveLength(5);
       } finally {
         await context.pool.end();
       }

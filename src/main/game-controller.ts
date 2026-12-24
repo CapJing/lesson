@@ -1,16 +1,10 @@
 import { BrowserWindow, screen } from 'electron';
 import { cloneWindows, materializeWindows } from '../core/alignment';
 import { WINDOW_HEADER_HEIGHT } from '../core/constants';
-import {
-  QuizRound,
-  pickGateQuestion,
-  prepareQuizQuestions,
-  type QuizQuestion,
-} from '../core/quiz';
 import type { WindowState } from '../core/types';
 import { normalizeSettings, type AppSettings } from '../app/settings';
 import { GameSession } from '../app/session';
-import type { LevelRecord, QuizQuestionRecord, Repositories } from '../app/ports';
+import type { LevelRecord, Repositories } from '../app/ports';
 import type { ProgressService, CompletionOutcome } from '../app/progress';
 import {
   IPC,
@@ -25,15 +19,6 @@ const FIXED_DT = 1 / 60;
 const MAX_FRAME_STEPS = 5;
 const SNAP_THRESHOLD = 36;
 const DRAG_SETTLE_MS = 170;
-const QUIZ_GATE_TIME_MS = 20_000;
-
-interface QuizGateState {
-  roomId: string;
-  round: QuizRound;
-  question: QuizQuestion;
-  attempt: number;
-  startedAt: number;
-}
 
 interface CurrentGame {
   level: LevelRecord;
@@ -46,13 +31,6 @@ interface CurrentGame {
   levelIndex: number;
   levelCount: number;
   hasNext: boolean;
-  quizQuestions: QuizQuestionRecord[];
-  quizGate: QuizGateState | null;
-  quizGateSolved: boolean;
-  quizGateFirstTry: boolean;
-  quizGateAttempts: number;
-  quizGateCategory: string;
-  quizGateDurationMs: number;
 }
 
 interface DragState {
@@ -80,6 +58,7 @@ export class GameController {
   private dragSettleTimer: NodeJS.Timeout | null = null;
   private ignoreMoveUntil = 0;
   private completionPending = false;
+  private paused = false;
 
   constructor(private readonly deps: GameControllerDeps) {}
 
@@ -90,10 +69,9 @@ export class GameController {
     this.closeRooms();
     const player = await this.deps.repos.players.getActive();
     if (!player) throw new Error('没有可用的玩家档案');
-    const [rawSettings, sortedLevels, quizQuestions] = await Promise.all([
+    const [rawSettings, sortedLevels] = await Promise.all([
       this.deps.repos.settings.getAll(player.id),
       this.deps.repos.levels.list(),
-      this.deps.repos.quiz.listQuestions(),
     ]);
     const settings = normalizeSettings(rawSettings);
     await this.deps.repos.players.touchLastPlayed(player.id);
@@ -115,18 +93,12 @@ export class GameController {
       levelIndex,
       levelCount: sortedLevels.length,
       hasNext: next !== null,
-      quizQuestions,
-      quizGate: null,
-      quizGateSolved: false,
-      quizGateFirstTry: false,
-      quizGateAttempts: 0,
-      quizGateCategory: 'mixed',
-      quizGateDurationMs: 0,
     };
     this.current = current;
     this.keys = { left: false, right: false };
     this.jumpQueued = false;
     this.completionPending = false;
+    this.paused = false;
     this.accumulator = 0;
     this.lastTime = performance.now();
     await this.createRoomWindows(current);
@@ -142,6 +114,56 @@ export class GameController {
       roomId,
       snapshot: this.buildSnapshot(),
     };
+  }
+
+  hasActiveGame(): boolean {
+    return this.current !== null;
+  }
+
+  /** 暂停/恢复游戏循环：隐藏窗口或失焦时冻结物理、计时与关卡进度。 */
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    this.keys = { left: false, right: false };
+    this.jumpQueued = false;
+    if (paused) {
+      this.stopLoop();
+    } else if (this.current) {
+      this.startLoop();
+    }
+  }
+
+  /** 统一显示或隐藏全部房间窗口，供摸鱼老板键使用。 */
+  setWindowsVisible(visible: boolean): void {
+    const current = this.current;
+    if (!current) return;
+    if (!visible) {
+      for (const window of current.roomWindows.values()) {
+        if (!window.isDestroyed()) window.hide();
+      }
+      return;
+    }
+    const targetId = current.focusedRoomId ?? current.level.startRoomId;
+    let focused = false;
+    for (const [roomId, window] of current.roomWindows) {
+      if (window.isDestroyed()) continue;
+      if (!focused && roomId === targetId) {
+        window.show();
+        window.focus();
+        focused = true;
+      } else {
+        window.showInactive();
+      }
+    }
+    if (!focused) {
+      const first = [...current.roomWindows.values()].find(
+        (window) => !window.isDestroyed(),
+      );
+      if (first) {
+        first.show();
+        first.focus();
+      }
+    }
   }
 
   handleRoomAction(action: RoomAction): void {
@@ -178,17 +200,6 @@ export class GameController {
         void this.restartLevel();
         break;
       }
-      case 'quizAnswer': {
-        const gate = current.quizGate;
-        if (!gate || gate.round.status !== 'answering') return;
-        gate.round.answer(action.optionIndex);
-        this.broadcastSnapshot();
-        break;
-      }
-      case 'quizNext': {
-        this.handleQuizNext(current);
-        break;
-      }
       case 'next': {
         void this.nextLevel();
         break;
@@ -202,85 +213,9 @@ export class GameController {
     }
   }
 
-  private handleQuizNext(current: CurrentGame): void {
-    const gate = current.quizGate;
-    if (!gate || gate.round.status !== 'revealed') return;
-    const lastEntry = gate.round.history[gate.round.history.length - 1];
-    const correct = Boolean(lastEntry?.correct);
-    if (correct) {
-      current.quizGateSolved = true;
-      current.quizGateFirstTry = gate.attempt === 1;
-      current.quizGateAttempts = gate.attempt;
-      current.quizGateCategory = gate.question.category;
-      current.quizGateDurationMs = Math.max(
-        1,
-        Math.round(performance.now() - gate.startedAt),
-      );
-      current.quizGate = null;
-      this.broadcastSnapshot();
-      void this.handleCompletion();
-      return;
-    }
-    const nextAttempt = gate.attempt + 1;
-    const raw =
-      pickGateQuestion(
-        current.quizQuestions,
-        current.level.sortOrder + nextAttempt * 5,
-      ) ?? current.quizQuestions[0];
-    if (!raw) {
-      current.quizGate = null;
-      this.broadcastSnapshot();
-      void this.handleCompletion();
-      return;
-    }
-    const prepared = prepareQuizQuestions([raw], 'mixed', 1);
-    const nextQuestion = prepared[0];
-    if (!nextQuestion) {
-      current.quizGate = null;
-      this.broadcastSnapshot();
-      void this.handleCompletion();
-      return;
-    }
-    current.quizGate = {
-      roomId: gate.roomId,
-      round: new QuizRound(prepared, { questionTimeMs: QUIZ_GATE_TIME_MS }),
-      question: nextQuestion,
-      attempt: nextAttempt,
-      startedAt: performance.now(),
-    };
-    this.broadcastSnapshot();
-    const roomWindow = current.roomWindows.get(gate.roomId);
-    if (roomWindow && !roomWindow.isDestroyed()) roomWindow.focus();
-  }
-
   private onLevelCompleted(current: CurrentGame): void {
-    if (current.result || this.completionPending || current.quizGate) return;
-    if (current.quizGateSolved) {
-      void this.handleCompletion();
-      return;
-    }
-    const raw = pickGateQuestion(current.quizQuestions, current.level.sortOrder);
-    if (!raw) {
-      void this.handleCompletion();
-      return;
-    }
-    const prepared = prepareQuizQuestions([raw], 'mixed', 1);
-    const question = prepared[0];
-    if (!question) {
-      void this.handleCompletion();
-      return;
-    }
-    const roomId = current.session.state.actor.roomId;
-    current.quizGate = {
-      roomId,
-      round: new QuizRound(prepared, { questionTimeMs: QUIZ_GATE_TIME_MS }),
-      question,
-      attempt: 1,
-      startedAt: performance.now(),
-    };
-    this.broadcastSnapshot();
-    const roomWindow = current.roomWindows.get(roomId);
-    if (roomWindow && !roomWindow.isDestroyed()) roomWindow.focus();
+    if (current.result || this.completionPending) return;
+    void this.handleCompletion();
   }
 
   async exitToMenu(): Promise<void> {
@@ -369,7 +304,7 @@ export class GameController {
         minimizable: false,
         fullscreenable: false,
         skipTaskbar: true,
-        alwaysOnTop: true,
+        alwaysOnTop: current.settings.alwaysOnTop,
         hasShadow: false,
         show: false,
         title: `${level.slug} · ${room.id}`,
@@ -556,10 +491,6 @@ export class GameController {
         this.jumpQueued = false;
       }
     }
-    const activeGate = current.quizGate;
-    if (activeGate && activeGate.round.status === 'answering') {
-      activeGate.round.tick(delta * 1000);
-    }
     if (this.current === current) {
       this.broadcastSnapshot();
     }
@@ -582,34 +513,6 @@ export class GameController {
           runResult,
           { usedUndo: session.undoUsed },
         );
-        if (current.quizGateSolved) {
-          if (current.quizGateFirstTry) {
-            try {
-              const unlocked = await this.deps.repos.achievements.unlock(
-                player.id,
-                'quiz-ace',
-              );
-              if (unlocked && !outcome.newAchievements.includes('quiz-ace')) {
-                outcome.newAchievements.push('quiz-ace');
-              }
-            } catch (error) {
-              console.error('解锁答题成就失败:', error);
-            }
-          }
-          try {
-            await this.deps.repos.quiz.addAttempt({
-              playerId: player.id,
-              category: current.quizGateCategory || 'mixed',
-              totalQuestions: 1,
-              correctCount: 1,
-              score: current.quizGateFirstTry ? 100 : 60,
-              maxStreak: 0,
-              durationMs: current.quizGateDurationMs,
-            });
-          } catch (error) {
-            console.error('保存关卡答题记录失败:', error);
-          }
-        }
       }
     } catch (error) {
       console.error('保存通关记录失败:', error);
@@ -643,9 +546,6 @@ export class GameController {
       usedUndo: session.undoUsed,
       completedCount: outcome?.completedCount ?? 0,
       totalLevels: outcome?.totalLevels ?? current.levelCount,
-      ...(current.quizGateSolved
-        ? { quizFirstTry: current.quizGateFirstTry }
-        : {}),
       ...(saveFailed ? { saveFailed: true } : {}),
     };
     this.completionPending = false;
@@ -658,34 +558,6 @@ export class GameController {
       throw new Error('当前没有进行中的关卡');
     }
     const session = current.session;
-    const gate = current.quizGate;
-    let quizGate: GameSnapshot['quizGate'] = null;
-    if (gate) {
-      const revealed = gate.round.status === 'revealed';
-      const lastEntry =
-        revealed && gate.round.history.length > 0
-          ? gate.round.history[gate.round.history.length - 1]
-          : null;
-      quizGate = {
-        roomId: gate.roomId,
-        question: {
-          code: gate.question.code,
-          category: gate.question.category,
-          difficulty: gate.question.difficulty,
-          prompt: gate.question.prompt,
-          options: [...gate.question.options],
-        },
-        questionTimeMs: gate.round.questionTimeMs,
-        remainingMs: Math.round(gate.round.timeRemainingMs),
-        revealed,
-        selectedIndex: revealed ? gate.round.selectedIndex : null,
-        correct: revealed ? Boolean(lastEntry?.correct) : null,
-        timedOut: revealed ? gate.round.timedOut : false,
-        correctIndex: revealed ? gate.question.answerIndex : null,
-        explanation: revealed ? gate.question.explanation : null,
-        attempt: gate.attempt,
-      };
-    }
     return {
       levelSlug: current.level.slug,
       titleKey: current.level.titleKey,
@@ -713,7 +585,6 @@ export class GameController {
       focusedRoomId: current.focusedRoomId,
       theme: current.settings.theme,
       language: current.settings.language,
-      quizGate,
       result: current.result,
     };
   }
@@ -744,5 +615,6 @@ export class GameController {
     this.keys = { left: false, right: false };
     this.jumpQueued = false;
     this.completionPending = false;
+    this.paused = false;
   }
 }

@@ -1,4 +1,5 @@
 import './menu.css';
+import { initMenuStarfield } from './menu-starfield';
 import { t } from '../shared/i18n';
 import type { GameApi, MenuAction, MenuState } from '../shared/ipc';
 
@@ -203,7 +204,6 @@ const ACHIEVEMENT_ICONS: Record<string, string> = {
   'quick-clear': '◷',
   'window-master': '▣',
   'all-clear': '♛',
-  'quiz-ace': '◎',
 };
 
 function renderAchievements(next: MenuState): void {
@@ -339,7 +339,34 @@ function renderSettings(next: MenuState): void {
     });
     notifyRow.append(button);
   }
-  notifyCard.append(notifyRow);
+  notifyCard.append(
+    notifyRow,
+    el('div', 'settings-hint', tr('menu.notificationsHint')),
+  );
+
+  const topCard = el('div', 'settings-card');
+  topCard.append(el('div', 'settings-title', tr('menu.alwaysOnTop')));
+  const topRow = el('div', 'option-row');
+  const topOptions: Array<{ value: boolean; label: string }> = [
+    { value: true, label: tr('menu.on') },
+    { value: false, label: tr('menu.off') },
+  ];
+  for (const option of topOptions) {
+    const button = el(
+      'button',
+      `option-btn${next.settings.alwaysOnTop === option.value ? ' active' : ''}`,
+      option.label,
+    );
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      void dispatch({ type: 'setAlwaysOnTop', enabled: option.value });
+    });
+    topRow.append(button);
+  }
+  topCard.append(
+    topRow,
+    el('div', 'settings-hint', tr('menu.alwaysOnTopHint')),
+  );
 
   const controlsCard = el('div', 'settings-card');
   controlsCard.append(el('div', 'settings-title', tr('menu.controlsTitle')));
@@ -352,6 +379,7 @@ function renderSettings(next: MenuState): void {
     'menu.help.controls.restart',
     'menu.help.controls.hint',
     'menu.help.controls.menu',
+    'menu.help.controls.stealth',
   ]) {
     controlList.append(el('div', 'settings-control-row', tr(key)));
   }
@@ -436,6 +464,7 @@ function openHelpModal(): void {
     'menu.help.controls.restart',
     'menu.help.controls.hint',
     'menu.help.controls.menu',
+    'menu.help.controls.stealth',
   ]) {
     const row = el('div', 'help-control-row');
     row.append(
@@ -454,12 +483,7 @@ function openHelpModal(): void {
   }
   rules.append(ruleList);
 
-  const quiz = el('div', 'help-section');
-  quiz.append(
-    el('div', 'help-section-title', tr('menu.help.quizTitle')),
-    el('div', 'help-text', tr('menu.help.quizText')),
-  );
-  sections.append(goal, controls, rules, quiz);
+  sections.append(goal, controls, rules);
   card.append(sections);
 
   const closeBtn = el('button', 'modal-btn primary help-close-btn', tr('menu.help.close'));
@@ -640,6 +664,7 @@ function bindStaticEvents(): void {
 }
 
 async function main(): Promise<void> {
+  initMenuStarfield();
   bindStaticEvents();
   api.onMenuState((next) => {
     if (next) applyState(next);

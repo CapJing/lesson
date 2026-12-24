@@ -1,5 +1,9 @@
 :root {
   --bg: #090e1c;
+  --bg-deep: #050914;
+  --nebula-a: rgba(108, 140, 255, 0.3);
+  --nebula-b: rgba(177, 140, 255, 0.16);
+  --nebula-c: rgba(94, 242, 194, 0.12);
   --panel: #10172c;
   --panel-strong: #131d38;
   --card: #141e3a;
@@ -16,11 +20,15 @@
   --danger: #ff6b8b;
   --track: rgba(142, 166, 255, 0.14);
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-  --titlebar: rgba(8, 12, 24, 0.72);
+  --titlebar: rgba(6, 10, 22, 0.58);
 }
 
 :root[data-theme='paper'] {
   --bg: #f7eddc;
+  --bg-deep: #f1e2c9;
+  --nebula-a: rgba(184, 116, 47, 0.16);
+  --nebula-b: rgba(125, 74, 214, 0.08);
+  --nebula-c: rgba(47, 158, 122, 0.08);
   --panel: #fff8ec;
   --panel-strong: #fdf1df;
   --card: #fffaf2;
@@ -80,12 +88,14 @@ button {
   position: relative;
   width: 100%;
   height: 100%;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 92% -8%, rgba(108, 140, 255, 0.22), transparent 42%),
-    radial-gradient(circle at 0% 100%, rgba(94, 242, 194, 0.1), transparent 40%),
-    linear-gradient(160deg, var(--bg), var(--panel));
+    radial-gradient(ellipse at 82% -4%, var(--nebula-a), transparent 48%),
+    radial-gradient(ellipse at 48% 22%, var(--nebula-b), transparent 50%),
+    radial-gradient(ellipse at 4% 100%, var(--nebula-c), transparent 46%),
+    linear-gradient(165deg, var(--bg-deep), var(--bg) 44%, var(--panel));
   border-radius: 16px;
   border: 1px solid var(--border-strong);
   overflow: hidden;
@@ -96,6 +106,7 @@ button {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   background-image:
     linear-gradient(var(--grid-line, rgba(142, 166, 255, 0.045)) 1px, transparent 1px),
@@ -104,21 +115,38 @@ button {
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 70%);
 }
 
+.starfield {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+:root[data-theme='paper'] .starfield {
+  opacity: 0.3;
+  filter: invert(1) sepia(0.5) hue-rotate(340deg) saturate(1.2);
+  mix-blend-mode: multiply;
+}
+
 :root[data-theme='paper'] .app::before {
   --grid-line: rgba(120, 80, 30, 0.05);
 }
 
 .titlebar {
   position: relative;
-  z-index: 2;
-  height: 44px;
+  z-index: 3;
+  height: 48px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px 0 18px;
+  padding: 0 12px 0 20px;
   background: var(--titlebar);
   border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px) saturate(1.15);
   -webkit-app-region: drag;
 }
 
@@ -182,21 +210,22 @@ button {
 
 .workspace {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 1;
   min-height: 0;
   display: flex;
 }
 
 .sidebar {
-  width: 226px;
+  width: 248px;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 20px 16px 14px;
+  gap: 20px;
+  padding: 22px 18px 16px;
   border-right: 1px solid var(--border);
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  background: color-mix(in srgb, var(--panel) 64%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
 }
 
 .profile-card {
@@ -327,7 +356,7 @@ button {
 .content {
   flex: 1;
   min-width: 0;
-  padding: 22px 26px 24px;
+  padding: 26px 32px 28px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
@@ -343,13 +372,14 @@ button {
 
 .view-head h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 25px;
   letter-spacing: 0.02em;
+  text-shadow: 0 2px 18px rgba(108, 140, 255, 0.28);
 }
 
 .subtitle {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: 7px 0 0;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
@@ -417,7 +447,7 @@ button {
 .level-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .level-card {
@@ -425,14 +455,15 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  min-height: 116px;
-  padding: 13px 13px 11px;
-  border-radius: 13px;
+  gap: 9px;
+  min-height: 128px;
+  padding: 16px 16px 14px;
+  border-radius: 14px;
   text-align: left;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
   border: 1px solid var(--border);
   overflow: hidden;
+  backdrop-filter: blur(7px);
   transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -451,7 +482,7 @@ button {
 .level-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-strong);
-  background: var(--card-hover);
+  background: color-mix(in srgb, var(--card-hover) 92%, transparent);
 }
 
 .level-card.completed {
@@ -474,14 +505,14 @@ button {
 }
 
 .level-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.25;
 }
 
 .level-meta {
   margin-top: auto;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.55;
   color: var(--text-dim);
 }
@@ -596,6 +627,13 @@ button {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.settings-hint {
+  margin-top: 8px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-faint);
 }
 
 .option-btn {
@@ -1148,30 +1186,4 @@ button {
   display: block;
   margin: 14px 0 0 auto;
   min-width: 120px;
-}
-
-.quiz-progress-dots {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 14px;
-}
-
-.quiz-dot {
-  flex: 1;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--track);
-  transition: background 0.2s ease;
-}
-
-.quiz-dot.current {
-  background: color-mix(in srgb, var(--accent) 80%, transparent);
-}
-
-.quiz-dot.correct {
-  background: var(--accent-2);
-}
-
-.quiz-dot.wrong {
-  background: var(--danger);
 }

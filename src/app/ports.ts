@@ -1,4 +1,3 @@
-import type { QuizQuestion } from '../core/quiz';
 import type { BestRecord, LevelConfig } from '../core/types';
 
 export interface PlayerInfo {
@@ -52,25 +51,6 @@ export interface DailyRecord {
   levelId: number | null;
 }
 
-export interface QuizQuestionRecord extends QuizQuestion {
-  sortOrder: number;
-}
-
-export interface QuizAttemptInput {
-  playerId: number;
-  category: string;
-  totalQuestions: number;
-  correctCount: number;
-  score: number;
-  maxStreak: number;
-  durationMs: number;
-}
-
-export interface QuizAttemptRecord extends QuizAttemptInput {
-  id: number;
-  createdAt: string;
-}
-
 export interface PlayerRepositoryPort {
   list(): Promise<PlayerInfo[]>;
   create(nickname: string): Promise<PlayerInfo>;
@@ -117,14 +97,6 @@ export interface DailyRepositoryPort {
   create(record: DailyRecord): Promise<void>;
 }
 
-export interface QuizRepositoryPort {
-  listQuestions(): Promise<QuizQuestionRecord[]>;
-  addAttempt(input: QuizAttemptInput): Promise<void>;
-  listAttempts(playerId: number, limit?: number): Promise<QuizAttemptRecord[]>;
-  bestScore(playerId: number): Promise<number | null>;
-  attemptsCount(playerId: number): Promise<number>;
-}
-
 export interface Repositories {
   players: PlayerRepositoryPort;
   levels: LevelRepositoryPort;
@@ -133,5 +105,4 @@ export interface Repositories {
   settings: SettingsRepositoryPort;
   achievements: AchievementRepositoryPort;
   daily: DailyRepositoryPort;
-  quiz: QuizRepositoryPort;
 }

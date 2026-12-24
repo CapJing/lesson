@@ -4,7 +4,7 @@ import type { Pool } from 'mysql2/promise';
 import type { Repositories } from '../../src/app/ports';
 import { createPool } from '../../src/infra/db/pool';
 import { runMigrations } from '../../src/infra/db/migrator';
-import { seedLevels, seedQuiz } from '../../src/infra/db/seed';
+import { seedLevels } from '../../src/infra/db/seed';
 import { getDbConfig, loadEnvFile } from '../../src/infra/env';
 import { createRepositories } from '../../src/infra/repositories';
 
@@ -59,7 +59,6 @@ export async function setupTestDatabase(): Promise<TestDatabase> {
   const pool = createPool({ ...config, database: testDatabase });
   await runMigrations(pool, resolve(process.cwd(), 'db/migrations'));
   await seedLevels(pool, process.cwd());
-  await seedQuiz(pool, process.cwd());
   const repositories = createRepositories(pool);
   return { pool, repositories, databaseName: testDatabase };
 }
@@ -83,7 +82,6 @@ export async function resetBusinessData(pool: Pool): Promise<void> {
     'level_progress',
     'settings',
     'daily_challenges',
-    'quiz_attempts',
     'players',
   ];
   for (const table of tables) {

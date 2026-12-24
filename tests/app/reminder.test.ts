@@ -6,6 +6,7 @@ const base: AppSettings = {
   language: 'zh-CN',
   theme: 'midnight',
   notifications: true,
+  alwaysOnTop: false,
 };
 
 describe('每日挑战提醒文案生成', () => {

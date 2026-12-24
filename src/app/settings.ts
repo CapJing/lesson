@@ -5,12 +5,14 @@ export interface AppSettings {
   language: Language;
   theme: ThemeName;
   notifications: boolean;
+  alwaysOnTop: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: 'zh-CN',
   theme: 'midnight',
-  notifications: true,
+  notifications: false,
+  alwaysOnTop: false,
 };
 
 export function normalizeSettings(
@@ -21,8 +23,12 @@ export function normalizeSettings(
   const notifications =
     raw?.notifications === undefined
       ? DEFAULT_SETTINGS.notifications
-      : raw.notifications !== 'off';
-  return { language, theme, notifications };
+      : raw.notifications === 'on';
+  const alwaysOnTop =
+    raw?.alwaysOnTop === undefined
+      ? DEFAULT_SETTINGS.alwaysOnTop
+      : raw.alwaysOnTop === 'on';
+  return { language, theme, notifications, alwaysOnTop };
 }
 
 export function serializeSettingValue(value: string | boolean): string {

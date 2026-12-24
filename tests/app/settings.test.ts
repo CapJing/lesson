@@ -14,6 +14,8 @@ describe('应用设置规范化', () => {
 
     fromUndefined.language = 'en';
     expect(DEFAULT_SETTINGS.language).toBe('zh-CN');
+    expect(DEFAULT_SETTINGS.notifications).toBe(false);
+    expect(DEFAULT_SETTINGS.alwaysOnTop).toBe(false);
   });
 
   it('合法设置完整保留', () => {
@@ -22,26 +24,39 @@ describe('应用设置规范化', () => {
         language: 'en',
         theme: 'paper',
         notifications: 'off',
+        alwaysOnTop: 'on',
       }),
-    ).toEqual({ language: 'en', theme: 'paper', notifications: false });
+    ).toEqual({
+      language: 'en',
+      theme: 'paper',
+      notifications: false,
+      alwaysOnTop: true,
+    });
     expect(
       normalizeSettings({
         language: 'zh-CN',
         theme: 'midnight',
         notifications: 'on',
+        alwaysOnTop: 'off',
       }),
-    ).toEqual({ language: 'zh-CN', theme: 'midnight', notifications: true });
-  });
-
-  it('未知语言/主题回退，通知缺失默认开启，非 off 视为开启', () => {
-    expect(normalizeSettings({ language: 'fr', theme: 'neon' })).toEqual({
+    ).toEqual({
       language: 'zh-CN',
       theme: 'midnight',
       notifications: true,
+      alwaysOnTop: false,
+    });
+  });
+
+  it('未知语言/主题回退，通知与置顶默认关闭，仅 on 视为开启', () => {
+    expect(normalizeSettings({ language: 'fr', theme: 'neon' })).toEqual({
+      language: 'zh-CN',
+      theme: 'midnight',
+      notifications: false,
+      alwaysOnTop: false,
     });
     expect(
-      normalizeSettings({ notifications: 'unexpected' }).notifications,
-    ).toBe(true);
+      normalizeSettings({ notifications: 'unexpected', alwaysOnTop: 'yes' }),
+    ).toMatchObject({ notifications: false, alwaysOnTop: false });
   });
 
   it('serializeSettingValue 正确处理布尔值与字符串', () => {

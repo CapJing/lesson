@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, screen } from 'electron';
 import type { AppSettings } from '../app/settings';
 import { normalizeSettings, serializeSettingValue } from '../app/settings';
 import { ensureDailyChallenge, formatDateKey } from '../app/daily';
@@ -37,11 +37,15 @@ export class MenuController {
       this.window.show();
       return;
     }
+    const workArea = screen.getPrimaryDisplay().workAreaSize;
+    const width = Math.max(1020, Math.min(1280, workArea.width - 64));
+    const height = Math.max(700, Math.min(840, workArea.height - 40));
     const window = new BrowserWindow({
-      width: 1020,
-      height: 720,
-      minWidth: 900,
-      minHeight: 640,
+      width,
+      height,
+      minWidth: 960,
+      minHeight: 660,
+      center: true,
       frame: false,
       backgroundColor: '#0b1020',
       title: 'Out of the Window',
@@ -198,6 +202,15 @@ export class MenuController {
           await this.deps.settings.set(
             player.id,
             'notifications',
+            serializeSettingValue(action.enabled),
+          );
+          return await this.buildState();
+        }
+        case 'setAlwaysOnTop': {
+          const player = await this.requireActivePlayer();
+          await this.deps.settings.set(
+            player.id,
+            'alwaysOnTop',
             serializeSettingValue(action.enabled),
           );
           return await this.buildState();

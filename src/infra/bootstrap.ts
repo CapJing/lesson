@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import type { Repositories } from '../app/ports';
 import { createPool } from './db/pool';
 import { runMigrations } from './db/migrator';
-import { seedLevels, seedQuiz } from './db/seed';
+import { seedLevels } from './db/seed';
 import { getDbConfig, loadEnvFile } from './env';
 import { createRepositories } from './repositories';
 
@@ -30,7 +30,6 @@ export async function initDatabase(
   const pool = createPool(config);
   await runMigrations(pool, resolve(assetDir, 'db/migrations'));
   await seedLevels(pool, assetDir);
-  await seedQuiz(pool, assetDir);
   const repositories = createRepositories(pool);
   const active = await repositories.players.getActive();
   if (!active) {

@@ -9,12 +9,6 @@ import {
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { cloneWindows, materializeWindows } from '../core/alignment';
 import { WINDOW_HEADER_HEIGHT } from '../core/constants';
-import {
-  QuizRound,
-  pickGateQuestion,
-  prepareQuizQuestions,
-  type QuizQuestion,
-} from '../core/quiz';
 import type { GameSession } from '../app/session';
 import { GameSession as Session } from '../app/session';
 import type { AppSettings } from '../app/settings';
@@ -27,24 +21,13 @@ import { drawRoom } from '../renderer/room-renderer';
 const FIXED_DT = 1 / 60;
 const MAX_FRAME_STEPS = 5;
 const SNAP_THRESHOLD = 36;
-const QUIZ_GATE_TIME_MS = 20_000;
-const OPTION_KEYS = ['A', 'B', 'C', 'D'];
 const ACHIEVEMENT_TITLE_KEYS: Record<string, string> = {
   'first-clear': 'achievement.firstClear.title',
   'no-undo': 'achievement.noUndo.title',
   'quick-clear': 'achievement.quickClear.title',
   'window-master': 'achievement.windowMaster.title',
   'all-clear': 'achievement.allClear.title',
-  'quiz-ace': 'achievement.quizAce.title',
 };
-
-interface GateState {
-  roomId: string;
-  round: QuizRound;
-  question: QuizQuestion;
-  attempt: number;
-  startedAt: number;
-}
 
 interface DragState {
   roomId: string;
@@ -60,22 +43,12 @@ interface GameScreenProps {
   level: WebLevel;
   levelIndex: number;
   levelCount: number;
-  questions: QuizQuestion[];
   settings: AppSettings;
   nextSlug: string | null;
   onMenuUpdated: (menu: MenuState) => void;
   onExit: () => void;
   onRetry: () => void;
   onNext: (slug: string) => void;
-}
-
-function optionIndexFromKey(key: string): number | null {
-  const lower = key.toLowerCase();
-  if (lower === '1' || lower === 'a') return 0;
-  if (lower === '2' || lower === 'b') return 1;
-  if (lower === '3' || lower === 'c') return 2;
-  if (lower === '4' || lower === 'd') return 3;
-  return null;
 }
 
 function formatClock(ms: number): string {
@@ -101,7 +74,6 @@ export default function GameScreen({
   level,
   levelIndex,
   levelCount,
-  questions,
   settings,
   nextSlug,
   onMenuUpdated,
@@ -143,8 +115,7 @@ export default function GameScreen({
 
   const propsRef = useRef({
     level,
-    questions,
-    settings,
+      settings,
     nextSlug,
     onMenuUpdated,
     onExit,
@@ -153,8 +124,7 @@ export default function GameScreen({
   });
   propsRef.current = {
     level,
-    questions,
-    settings,
+      settings,
     nextSlug,
     onMenuUpdated,
     onExit,
@@ -165,16 +135,10 @@ export default function GameScreen({
   const keysRef = useRef({ left: false, right: false });
   const jumpQueuedRef = useRef(false);
   const completedRef = useRef(false);
-  const gateRef = useRef<GateState | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const canvasRefs = useRef(new Map<string, HTMLCanvasElement>());
   const renderQueuedRef = useRef(false);
   const submittingRef = useRef(false);
-  const gateSolvedRef = useRef(false);
-  const gateFirstTryRef = useRef(false);
-  const gateAttemptRef = useRef(0);
-  const gateCategoryRef = useRef('mixed');
-  const gateDurationRef = useRef(0);
 
   const [, forceRender] = useReducer((value: number) => value + 1, 0);
   const [result, setResult] = useState<ResultSnapshot | null>(null);
@@ -235,7 +199,6 @@ export default function GameScreen({
       focusedRoomId: session.state.actor.roomId,
       theme: settings.theme,
       language: settings.language,
-      quizGate: null,
       result: null,
     }),
     [level, levelIndex, levelCount, settings],
@@ -283,12 +246,6 @@ export default function GameScreen({
       deaths: session.state.deaths,
       usedUndo: session.undoUsed,
     };
-    if (gateSolvedRef.current) {
-      payload.quizFirstTry = gateFirstTryRef.current;
-      payload.quizAttempt = gateAttemptRef.current;
-      payload.quizCategory = gateCategoryRef.current;
-      payload.quizDurationMs = gateDurationRef.current;
-    }
     try {
       const response = await fetch('/api/complete-level', {
         method: 'POST',
@@ -311,88 +268,9 @@ export default function GameScreen({
     }
   }, []);
 
-  const beginGateOrComplete = useCallback(() => {
-    const session = sessionRef.current;
-    if (!session) return;
-    const current = propsRef.current;
-    const raw = pickGateQuestion(current.questions, current.level.sortOrder);
-    if (!raw) {
-      void submitCompletion();
-      return;
-    }
-    const prepared = prepareQuizQuestions([raw], 'mixed', 1);
-    const question = prepared[0];
-    if (!question) {
-      void submitCompletion();
-      return;
-    }
-    gateRef.current = {
-      roomId: session.state.actor.roomId,
-      round: new QuizRound(prepared, { questionTimeMs: QUIZ_GATE_TIME_MS }),
-      question,
-      attempt: 1,
-      startedAt: performance.now(),
-    };
-    gateSolvedRef.current = false;
+  const completeLevel = useCallback(() => {
     setHintVisible(false);
-    forceRender();
-  }, [submitCompletion]);
-
-  const answerGate = useCallback((optionIndex: number) => {
-    const gate = gateRef.current;
-    if (!gate || gate.round.status !== 'answering') return;
-    if (!gate.round.answer(optionIndex)) return;
-    forceRender();
-  }, []);
-
-  const nextGate = useCallback(() => {
-    const gate = gateRef.current;
-    if (!gate || gate.round.status !== 'revealed') return;
-    const last = gate.round.history[gate.round.history.length - 1];
-    const correct = Boolean(last?.correct);
-    if (correct) {
-      gateSolvedRef.current = true;
-      gateFirstTryRef.current = gate.attempt === 1;
-      gateAttemptRef.current = gate.attempt;
-      gateCategoryRef.current = gate.question.category;
-      gateDurationRef.current = Math.max(
-        1,
-        Math.round(performance.now() - gate.startedAt),
-      );
-      gateRef.current = null;
-      forceRender();
-      void submitCompletion();
-      return;
-    }
-    const nextAttempt = gate.attempt + 1;
-    const current = propsRef.current;
-    const raw =
-      pickGateQuestion(
-        current.questions,
-        current.level.sortOrder + nextAttempt * 5,
-      ) ?? current.questions[0];
-    if (!raw) {
-      gateRef.current = null;
-      forceRender();
-      void submitCompletion();
-      return;
-    }
-    const prepared = prepareQuizQuestions([raw], 'mixed', 1);
-    const nextQuestion = prepared[0];
-    if (!nextQuestion) {
-      gateRef.current = null;
-      forceRender();
-      void submitCompletion();
-      return;
-    }
-    gateRef.current = {
-      roomId: gate.roomId,
-      round: new QuizRound(prepared, { questionTimeMs: QUIZ_GATE_TIME_MS }),
-      question: nextQuestion,
-      attempt: nextAttempt,
-      startedAt: performance.now(),
-    };
-    forceRender();
+    void submitCompletion();
   }, [submitCompletion]);
 
   const restartLevel = useCallback(() => {
@@ -402,8 +280,6 @@ export default function GameScreen({
     keysRef.current = { left: false, right: false };
     jumpQueuedRef.current = false;
     completedRef.current = false;
-    gateRef.current = null;
-    gateSolvedRef.current = false;
     dragRef.current = null;
     setResult(null);
     setSaveError(null);
@@ -413,7 +289,7 @@ export default function GameScreen({
 
   const undoStep = useCallback(() => {
     const session = sessionRef.current;
-    if (!session || gateRef.current || result) return;
+    if (!session || result) return;
     if (session.state.status !== 'playing') return;
     if (session.undoLast()) forceRender();
   }, [result]);
@@ -425,7 +301,6 @@ export default function GameScreen({
       if (
         !session ||
         session.state.status !== 'playing' ||
-        gateRef.current ||
         result ||
         submittingRef.current
       ) {
@@ -529,12 +404,7 @@ export default function GameScreen({
       if (delta > 0.25) delta = 0.25;
       const session = sessionRef.current;
       if (session) {
-        const gate = gateRef.current;
-        if (gate && gate.round.status === 'answering') {
-          const expired = gate.round.tick(delta * 1000);
-          if (expired) requestRender();
-        }
-        if (session.state.status === 'playing' && !gate) {
+        if (session.state.status === 'playing') {
           accumulator += delta;
           let steps = 0;
           while (accumulator >= FIXED_DT && steps < MAX_FRAME_STEPS) {
@@ -552,7 +422,7 @@ export default function GameScreen({
               !completedRef.current
             ) {
               completedRef.current = true;
-              beginGateOrComplete();
+              completeLevel();
             }
           }
         }
@@ -565,7 +435,7 @@ export default function GameScreen({
       cancelled = true;
       window.cancelAnimationFrame(raf);
     };
-  }, [beginGateOrComplete, drawAll, requestRender]);
+  }, [completeLevel, drawAll, requestRender]);
 
   useEffect(() => {
     const timer = window.setInterval(() => forceRender(), 100);
@@ -579,25 +449,6 @@ export default function GameScreen({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const gate = gateRef.current;
-      if (gate) {
-        if (event.code === 'Escape') {
-          if (!event.repeat) propsRef.current.onExit();
-          return;
-        }
-        event.preventDefault();
-        if (event.repeat) return;
-        if (gate.round.status === 'answering') {
-          const index = optionIndexFromKey(event.key);
-          if (index !== null) answerGate(index);
-        } else if (
-          gate.round.status === 'revealed' &&
-          (event.key === 'Enter' || event.key === ' ')
-        ) {
-          nextGate();
-        }
-        return;
-      }
       if (result || submitting || saveError) {
         if (event.code === 'Escape') {
           propsRef.current.onExit();
@@ -682,130 +533,13 @@ export default function GameScreen({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, [answerGate, nextGate, restartLevel, result, saveError, submitting, undoStep]);
+  }, [restartLevel, result, saveError, submitting, undoStep]);
 
   const session = sessionRef.current;
   if (!session) return <div className="web-loading">Loading…</div>;
-  const gate = gateRef.current;
   const windows = session.windows;
   const collectedKeys = session.state.collectedKeys.length;
-  const hudBlocked = Boolean(gate) || Boolean(result) || submitting;
-
-  const renderGate = (currentGate: GateState) => {
-    const round = currentGate.round;
-    const revealed = round.status === 'revealed';
-    const last = revealed && round.history.length > 0
-      ? round.history[round.history.length - 1]
-      : null;
-    const correct = Boolean(last?.correct);
-    const timedOut = revealed && round.timedOut;
-    const selected = round.selectedIndex;
-    const correctIndex = currentGate.question.answerIndex;
-    const remaining = round.timeRemainingMs;
-    const ratio =
-      round.questionTimeMs > 0
-        ? Math.max(0, Math.min(1, remaining / round.questionTimeMs))
-        : 0;
-    return (
-      <div className="web-gate">
-        <div className="web-gate-card">
-          <div className="web-gate-head">
-            <div className="web-gate-kicker">{tr('room.quiz.kicker')}</div>
-            <div className="web-gate-badges">
-              {currentGate.attempt > 1 && (
-                <span className="web-gate-attempt">
-                  {tr('web.gateAttempt', { n: currentGate.attempt })}
-                </span>
-              )}
-              <span className="web-gate-badge">{tr('room.quiz.badge')}</span>
-            </div>
-          </div>
-          <div className="web-gate-subtitle">{tr('room.quiz.subtitle')}</div>
-          <div className="web-gate-timer">
-            <div className="web-gate-timer-track">
-              <div
-                className={`web-gate-timer-fill${ratio <= 0.25 && !revealed ? ' low' : ''}`}
-                style={{ width: `${ratio * 100}%` }}
-              />
-            </div>
-            <span className="web-gate-timer-text">
-              {timedOut
-                ? tr('quiz.timeUp')
-                : tr('quiz.timeLeft', {
-                    s: Math.max(0, Math.ceil(remaining / 1000)),
-                  })}
-            </span>
-          </div>
-          <div className="web-gate-prompt">{currentGate.question.prompt}</div>
-          <div className="web-gate-options">
-            {currentGate.question.options.map((optionText, index) => {
-              const classes = ['web-gate-option'];
-              if (revealed) {
-                if (index === correctIndex) classes.push('correct');
-                else if (index === selected) classes.push('wrong');
-                else classes.push('dimmed');
-              }
-              return (
-                <button
-                  key={`${currentGate.question.code}-${currentGate.attempt}-${index}`}
-                  type="button"
-                  className={classes.join(' ')}
-                  disabled={revealed}
-                  onClick={() => answerGate(index)}
-                >
-                  <span className="web-gate-option-key">
-                    {OPTION_KEYS[index] ?? String(index + 1)}
-                  </span>
-                  <span className="web-gate-option-text">{optionText}</span>
-                  {revealed && index === correctIndex && (
-                    <span className="web-gate-option-mark">✓</span>
-                  )}
-                  {revealed && index === selected && index !== correctIndex && (
-                    <span className="web-gate-option-mark">✕</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          {revealed ? (
-            <div
-              className={`web-gate-feedback ${correct ? 'correct' : 'wrong'}`}
-            >
-              <div className="web-gate-feedback-title">
-                {timedOut
-                  ? tr('quiz.timeoutAnswer')
-                  : correct
-                    ? tr('quiz.correct')
-                    : tr('quiz.wrong')}
-              </div>
-              <div className="web-gate-correct-answer">
-                {tr('quiz.correctAnswer', {
-                  answer: currentGate.question.options[correctIndex] ?? '',
-                })}
-              </div>
-              <div className="web-gate-explanation">
-                <div className="web-gate-explanation-label">
-                  {tr('quiz.explanation')}
-                </div>
-                <div className="web-gate-explanation-text">
-                  {currentGate.question.explanation}
-                </div>
-              </div>
-              <button
-                type="button"
-                className="web-gate-next-btn"
-                onClick={() => nextGate()}
-              >
-                {correct ? tr('room.quiz.finish') : tr('room.quiz.retry')}
-              </button>
-            </div>
-          ) : (
-            <div className="web-gate-key-hint">{tr('room.quiz.keyHint')}</div>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const hudBlocked = Boolean(result) || submitting;
 
   const renderResult = (currentResult: ResultSnapshot) => {
     const tags: Array<{ text: string; kind: string }> = [];
@@ -823,12 +557,6 @@ export default function GameScreen({
       const name = titleKey ? tr(titleKey) : code;
       tags.push({
         text: `✦ ${tr('room.result.achievement', { name })}`,
-        kind: 'achievement',
-      });
-    }
-    if (currentResult.quizFirstTry) {
-      tags.push({
-        text: `✦ ${tr('room.quiz.firstTryTag')}`,
         kind: 'achievement',
       });
     }
@@ -974,11 +702,10 @@ export default function GameScreen({
                 connection.from.roomId === room.id ||
                 connection.to.roomId === room.id,
             );
-            const gateOpen = Boolean(gate && gate.roomId === room.id);
             return (
               <div
                 key={room.id}
-                className={`vwin${gateOpen ? ' gate-open' : ''}`}
+                className="vwin"
                 style={{
                   left: win.x,
                   top: win.y - WINDOW_HEADER_HEIGHT,
@@ -1016,7 +743,6 @@ export default function GameScreen({
                     height={room.height * 2}
                     className="vwin-canvas"
                   />
-                  {gateOpen && gate && renderGate(gate)}
                 </div>
               </div>
             );
@@ -1024,7 +750,7 @@ export default function GameScreen({
         </div>
       </div>
 
-      {hintVisible && !gate && !result && !submitting && !saveError && (
+      {hintVisible && !result && !submitting && !saveError && (
         <div className="web-hint">
           <span className="web-hint-mark">✦</span>
           <div className="web-hint-copy">

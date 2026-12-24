@@ -20,7 +20,6 @@ const ACHIEVEMENT_ICONS: Record<string, string> = {
   'quick-clear': '◷',
   'window-master': '▣',
   'all-clear': '♛',
-  'quiz-ace': '◎',
 };
 
 const CONTROL_KEYS = [
@@ -481,12 +480,6 @@ function HelpModal({ tr, onClose }: { tr: Tr; onClose: () => void }) {
               ))}
             </ul>
           </div>
-          <div className="help-section">
-            <div className="help-section-title">
-              {tr('menu.help.quizTitle')}
-            </div>
-            <div className="help-text">{tr('menu.help.quizText')}</div>
-          </div>
         </div>
         <button
           type="button"
@@ -686,7 +679,6 @@ export default function WebApp() {
         level={playingLevel}
         levelIndex={playingMeta.levelIndex}
         levelCount={playingMeta.levelCount}
-        questions={boot.questions}
         settings={boot.menu.settings}
         nextSlug={playingMeta.nextSlug}
         onMenuUpdated={(menu) =>

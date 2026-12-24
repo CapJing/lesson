@@ -26,7 +26,6 @@ let hintAutoTimer: number | undefined;
 let flashTimer: number | undefined;
 let shakeTimer: number | undefined;
 let lastFrameTime = 0;
-let gateKey: string | null = null;
 const fx = new RoomFx();
 
 const byId = <T extends HTMLElement>(id: string): T =>
@@ -145,15 +144,6 @@ function buildResultCard(
       ),
     );
   }
-  if (result.quizFirstTry) {
-    tags.append(
-      el(
-        'div',
-        'result-tag achievement',
-        `✦ ${tr('room.quiz.firstTryTag')}`,
-      ),
-    );
-  }
   if (result.usedUndo) {
     tags.append(el('div', 'result-tag', tr('room.result.undoUsed')));
   }
@@ -210,169 +200,6 @@ function renderOverlay(current: GameSnapshot): void {
   overlay.replaceChildren(buildResultCard(current, result));
   overlay.classList.remove('hidden');
   hideHint();
-}
-
-function optionIndexFromKey(key: string): number | null {
-  const lower = key.toLowerCase();
-  if (lower === '1' || lower === 'a') return 0;
-  if (lower === '2' || lower === 'b') return 1;
-  if (lower === '3' || lower === 'c') return 2;
-  if (lower === '4' || lower === 'd') return 3;
-  return null;
-}
-
-function updateGateTimer(gate: NonNullable<GameSnapshot['quizGate']>): void {
-  const ratio =
-    gate.questionTimeMs > 0
-      ? Math.max(0, Math.min(1, gate.remainingMs / gate.questionTimeMs))
-      : 0;
-  const fill = document.getElementById('gate-time-fill');
-  if (fill) {
-    fill.style.width = `${ratio * 100}%`;
-    fill.classList.toggle('low', ratio <= 0.25 && !gate.revealed);
-  }
-  const text = document.getElementById('gate-time-text');
-  if (text) {
-    text.textContent = gate.timedOut
-      ? tr('quiz.timeUp')
-      : tr('quiz.timeLeft', {
-          s: Math.max(0, Math.ceil(gate.remainingMs / 1000)),
-        });
-  }
-}
-
-function renderQuizGate(current: GameSnapshot): void {
-  const container = byId('quiz-gate');
-  const gate =
-    current.quizGate && current.quizGate.roomId === roomId
-      ? current.quizGate
-      : null;
-  if (!gate) {
-    if (gateKey !== null) {
-      gateKey = null;
-      container.classList.add('hidden');
-      container.replaceChildren();
-    }
-    return;
-  }
-  hideHint();
-  const key = [
-    gate.question.code,
-    gate.attempt,
-    gate.revealed ? 'r' : 'q',
-    gate.selectedIndex ?? '-',
-    gate.correct === null ? '-' : gate.correct ? '1' : '0',
-    gate.timedOut ? 't' : 'n',
-  ].join('|');
-  if (key !== gateKey) {
-    gateKey = key;
-    container.replaceChildren();
-    const card = el('div', 'gate-card');
-    const head = el('div', 'gate-head');
-    head.append(
-      el('div', 'gate-kicker', tr('room.quiz.kicker')),
-      el('div', 'gate-badge', tr('room.quiz.badge')),
-    );
-    card.append(head);
-    card.append(el('div', 'gate-subtitle', tr('room.quiz.subtitle')));
-
-    const timer = el('div', 'gate-timer');
-    const track = el('div', 'gate-timer-track');
-    const fill = el('div', 'gate-timer-fill');
-    fill.id = 'gate-time-fill';
-    track.append(fill);
-    const timeText = el('span', 'gate-timer-text');
-    timeText.id = 'gate-time-text';
-    timer.append(track, timeText);
-    card.append(timer);
-
-    card.append(el('div', 'gate-prompt', gate.question.prompt));
-
-    const options = el('div', 'gate-options');
-    gate.question.options.forEach((optionText, index) => {
-      const button = el('button', 'gate-option');
-      button.type = 'button';
-      if (gate.revealed) {
-        button.disabled = true;
-        if (index === gate.correctIndex) button.classList.add('correct');
-        else if (index === gate.selectedIndex) button.classList.add('wrong');
-        else button.classList.add('dimmed');
-      }
-      button.append(
-        el(
-          'span',
-          'gate-option-key',
-          ['A', 'B', 'C', 'D'][index] ?? String(index + 1),
-        ),
-        el('span', 'gate-option-text', optionText),
-      );
-      if (gate.revealed && index === gate.correctIndex) {
-        button.append(el('span', 'gate-option-mark', '✓'));
-      } else if (gate.revealed && index === gate.selectedIndex) {
-        button.append(el('span', 'gate-option-mark', '✕'));
-      }
-      button.addEventListener('click', () => {
-        if (gate.revealed) return;
-        sendAction({ type: 'quizAnswer', optionIndex: index });
-      });
-      options.append(button);
-    });
-    card.append(options);
-
-    if (gate.revealed) {
-      const feedback = el(
-        'div',
-        `gate-feedback ${gate.correct ? 'correct' : 'wrong'}`,
-      );
-      feedback.append(
-        el(
-          'div',
-          'gate-feedback-title',
-          gate.timedOut
-            ? tr('quiz.timeoutAnswer')
-            : gate.correct
-              ? tr('quiz.correct')
-              : tr('quiz.wrong'),
-        ),
-      );
-      if (gate.correctIndex !== null) {
-        feedback.append(
-          el(
-            'div',
-            'gate-correct-answer',
-            tr('quiz.correctAnswer', {
-              answer: gate.question.options[gate.correctIndex] ?? '',
-            }),
-          ),
-        );
-      }
-      if (gate.explanation) {
-        const explanation = el('div', 'gate-explanation');
-        explanation.append(
-          el('div', 'gate-explanation-label', tr('quiz.explanation')),
-          el('div', 'gate-explanation-text', gate.explanation),
-        );
-        feedback.append(explanation);
-      }
-      const nextBtn = el(
-        'button',
-        'gate-next-btn',
-        gate.correct ? tr('room.quiz.finish') : tr('room.quiz.retry'),
-      );
-      nextBtn.type = 'button';
-      nextBtn.addEventListener('click', () => {
-        sendAction({ type: 'quizNext' });
-      });
-      feedback.append(nextBtn);
-      card.append(feedback);
-    } else {
-      card.append(el('div', 'gate-key-hint', tr('room.quiz.keyHint')));
-    }
-
-    container.append(card);
-    container.classList.remove('hidden');
-  }
-  updateGateTimer(gate);
 }
 
 function triggerFlash(): void {
@@ -654,7 +481,6 @@ function updateUi(): void {
     lastDeaths = snapshot.deaths;
   }
   renderOverlay(snapshot);
-  renderQuizGate(snapshot);
 }
 
 function sendAction(action: RoomAction): void {
@@ -685,27 +511,6 @@ function bindControls(): void {
   });
 
   window.addEventListener('keydown', (event) => {
-    const activeGate =
-      snapshot?.quizGate && snapshot.quizGate.roomId === roomId
-        ? snapshot.quizGate
-        : null;
-    if (activeGate) {
-      if (event.code === 'Escape') {
-        if (!event.repeat) sendAction({ type: 'menu' });
-        return;
-      }
-      event.preventDefault();
-      if (event.repeat) return;
-      if (!activeGate.revealed) {
-        const index = optionIndexFromKey(event.key);
-        if (index !== null) {
-          sendAction({ type: 'quizAnswer', optionIndex: index });
-        }
-      } else if (event.key === 'Enter' || event.key === ' ') {
-        sendAction({ type: 'quizNext' });
-      }
-      return;
-    }
     switch (event.code) {
       case 'ArrowLeft':
       case 'KeyA':
@@ -780,6 +585,11 @@ function bindControls(): void {
 }
 
 function frame(now: number): void {
+  if (document.hidden) {
+    lastFrameTime = 0;
+    window.requestAnimationFrame(frame);
+    return;
+  }
   const dt = lastFrameTime === 0 ? 0 : (now - lastFrameTime) / 1000;
   lastFrameTime = now;
   fx.update(dt);

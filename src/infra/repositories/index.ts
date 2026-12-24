@@ -5,7 +5,6 @@ import { MysqlDailyRepository } from './daily-repo';
 import { MysqlLevelRepository } from './level-repo';
 import { MysqlPlayerRepository } from './player-repo';
 import { MysqlProgressRepository } from './progress-repo';
-import { MysqlQuizRepository } from './quiz-repo';
 import { MysqlRunRepository } from './run-repo';
 import { MysqlSettingsRepository } from './settings-repo';
 
@@ -18,6 +17,5 @@ export function createRepositories(pool: Pool): Repositories {
     settings: new MysqlSettingsRepository(pool),
     achievements: new MysqlAchievementRepository(pool),
     daily: new MysqlDailyRepository(pool),
-    quiz: new MysqlQuizRepository(pool),
   };
 }
