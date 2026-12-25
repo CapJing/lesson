@@ -39,7 +39,7 @@ CREATE TABLE `achievements` (
   `sort_order` smallint unsigned NOT NULL DEFAULT '0' COMMENT '排序',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_achievements_code` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成就目录';
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='成就目录';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -76,6 +76,7 @@ CREATE TABLE `daily_challenges` (
 
 LOCK TABLES `daily_challenges` WRITE;
 /*!40000 ALTER TABLE `daily_challenges` DISABLE KEYS */;
+INSERT INTO `daily_challenges` VALUES ('2026-12-23','daily:2026-12-23:level-09',10,'2026-12-23 10:36:00'),('2026-12-24','daily:2026-12-24:level-10',11,'2026-12-24 13:53:38'),('2026-12-25','daily:2026-12-25:level-11',12,'2026-12-25 08:57:13');
 /*!40000 ALTER TABLE `daily_challenges` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -108,6 +109,7 @@ CREATE TABLE `level_progress` (
 
 LOCK TABLES `level_progress` WRITE;
 /*!40000 ALTER TABLE `level_progress` DISABLE KEYS */;
+INSERT INTO `level_progress` VALUES (2,1,1,2950,0,0,'2026-12-23 10:44:34','2026-12-23 10:57:54'),(2,3,1,2533,1,0,'2026-12-23 10:44:53','2026-12-24 15:24:15'),(2,4,1,6867,1,1,'2026-12-23 10:45:04','2026-12-24 15:24:38'),(2,5,1,8217,2,2,'2026-12-23 10:45:15','2026-12-23 10:45:15'),(2,6,1,7367,1,1,'2026-12-23 10:45:35','2026-12-23 10:45:35'),(2,7,1,8283,1,1,'2026-12-23 10:45:46','2026-12-23 10:57:06'),(2,8,1,11517,2,4,'2026-12-23 10:46:00','2026-12-23 10:46:00'),(2,9,1,4017,2,0,'2026-12-23 10:46:07','2026-12-23 10:46:07'),(2,10,1,7617,2,1,'2026-12-23 10:46:17','2026-12-23 10:46:17'),(2,11,1,7133,3,1,'2026-12-23 10:46:31','2026-12-24 15:03:35'),(2,12,1,17767,3,3,'2026-12-23 10:46:51','2026-12-23 10:46:51'),(2,13,1,24433,8,5,'2026-12-23 10:47:19','2026-12-23 10:47:19');
 /*!40000 ALTER TABLE `level_progress` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -130,7 +132,7 @@ CREATE TABLE `levels` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_levels_slug` (`slug`),
   KEY `idx_levels_sort` (`sort_order`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='关卡配置';
+) ENGINE=InnoDB AUTO_INCREMENT=278 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='关卡配置';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -167,6 +169,7 @@ CREATE TABLE `player_achievements` (
 
 LOCK TABLES `player_achievements` WRITE;
 /*!40000 ALTER TABLE `player_achievements` DISABLE KEYS */;
+INSERT INTO `player_achievements` VALUES (2,1,'2026-12-23 10:44:35'),(2,2,'2026-12-23 10:44:35'),(2,3,'2026-12-23 10:44:35'),(2,4,'2026-12-23 10:44:46'),(2,5,'2026-12-23 10:47:19');
 /*!40000 ALTER TABLE `player_achievements` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -185,7 +188,7 @@ CREATE TABLE `players` (
   `last_played_at` datetime DEFAULT NULL COMMENT '最近游玩时间',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_players_nickname` (`nickname`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='本地玩家档案';
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='本地玩家档案';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -194,6 +197,7 @@ CREATE TABLE `players` (
 
 LOCK TABLES `players` WRITE;
 /*!40000 ALTER TABLE `players` DISABLE KEYS */;
+INSERT INTO `players` VALUES (2,'默认档案',1,'2026-12-23 10:35:59','2026-12-25 08:59:18'),(4,'小摩羯',0,'2026-12-23 10:48:48',NULL);
 /*!40000 ALTER TABLE `players` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -218,7 +222,7 @@ CREATE TABLE `run_history` (
   KEY `idx_run_level` (`level_id`),
   CONSTRAINT `fk_run_level` FOREIGN KEY (`level_id`) REFERENCES `levels` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_run_player` FOREIGN KEY (`player_id`) REFERENCES `players` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='每局结算记录';
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='每局结算记录';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -227,6 +231,7 @@ CREATE TABLE `run_history` (
 
 LOCK TABLES `run_history` WRITE;
 /*!40000 ALTER TABLE `run_history` DISABLE KEYS */;
+INSERT INTO `run_history` VALUES (2,2,1,12483,0,4,'completed','2026-12-23 10:44:35'),(3,2,1,4500,0,0,'completed','2026-12-23 10:44:46'),(4,2,3,3500,1,0,'completed','2026-12-23 10:44:53'),(5,2,4,8917,1,2,'completed','2026-12-23 10:45:05'),(6,2,5,8217,2,2,'completed','2026-12-23 10:45:16'),(7,2,6,7367,1,1,'completed','2026-12-23 10:45:35'),(8,2,7,8283,2,1,'completed','2026-12-23 10:45:46'),(9,2,8,11517,2,4,'completed','2026-12-23 10:46:00'),(10,2,9,4017,2,0,'completed','2026-12-23 10:46:07'),(11,2,10,7617,2,1,'completed','2026-12-23 10:46:17'),(12,2,11,11317,8,1,'completed','2026-12-23 10:46:31'),(13,2,12,17767,3,3,'completed','2026-12-23 10:46:51'),(14,2,13,24433,8,5,'completed','2026-12-23 10:47:19'),(15,2,10,12867,5,1,'completed','2026-12-23 10:47:42'),(16,2,7,11983,2,1,'completed','2026-12-23 10:55:42'),(17,2,7,20317,1,1,'completed','2026-12-23 10:57:06'),(18,2,1,2950,0,0,'completed','2026-12-23 10:57:54'),(19,2,7,26250,1,1,'completed','2026-12-23 10:58:22'),(20,2,6,48317,1,3,'completed','2026-12-23 10:59:13'),(21,2,1,3817,0,0,'completed','2026-12-23 11:19:21'),(22,2,3,3033,1,0,'completed','2026-12-23 11:19:27'),(23,2,4,8150,1,2,'completed','2026-12-23 11:19:38'),(24,2,1,17933,0,0,'completed','2026-12-23 11:44:18'),(25,2,3,3150,1,0,'completed','2026-12-23 11:44:48'),(26,2,3,3133,1,0,'completed','2026-12-23 11:45:11'),(27,2,4,7350,1,2,'completed','2026-12-23 11:45:33'),(29,2,11,13333,4,1,'completed','2026-12-24 14:15:44'),(30,2,11,8500,3,2,'completed','2026-12-24 14:24:28'),(31,2,1,3150,0,0,'completed','2026-12-24 14:25:40'),(32,2,11,7133,3,1,'completed','2026-12-24 15:03:35'),(33,2,1,3133,0,0,'completed','2026-12-24 15:19:16'),(34,2,1,3450,0,0,'completed','2026-12-24 15:23:55'),(35,2,3,2533,1,0,'completed','2026-12-24 15:24:15'),(36,2,4,6867,1,1,'completed','2026-12-24 15:24:38'),(37,2,5,11133,6,3,'completed','2026-12-24 15:25:45'),(38,2,1,3283,0,0,'completed','2026-12-24 15:49:13'),(39,2,3,3050,1,0,'completed','2026-12-25 08:59:06'),(40,2,4,7883,1,1,'completed','2026-12-25 08:59:16'),(41,2,5,8850,2,2,'completed','2026-12-25 08:59:27');
 /*!40000 ALTER TABLE `run_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -278,6 +283,7 @@ CREATE TABLE `settings` (
 
 LOCK TABLES `settings` WRITE;
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
+INSERT INTO `settings` VALUES (2,'theme','midnight','2026-12-24 14:01:08');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -294,4 +300,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-23 10:31:17
+-- Dump completed on 2026-12-25  9:38:48

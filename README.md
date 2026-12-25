@@ -86,6 +86,33 @@
     └── helpers/                 # 关卡加载、机器人求解、内存仓储桩、MySQL 测试库
 ```
 
+## 提交包运行说明（先看这里）
+
+本提交包已包含源码、测试、文档、`.git` 历史、本地演示配置 `.env` 与数据库导出文件 `db/window_outside_export.sql`。建议按下面顺序验证：
+
+1. 准备环境：Node.js 20+、MySQL 8.4（WSL / 本机均可；Windows 桌面版直接运行无需 WSLg）。
+2. 在项目根目录执行 `npm install` 安装依赖（依赖清单与锁文件见 `package.json` / `package-lock.json`）。
+3. 确认 `.env` 中的数据库连接配置与本机一致（随包提供的是本地演示配置）；启动 MySQL 后导入数据库：
+   ```bash
+   mysql -h127.0.0.1 -P3306 -umysqlAdmin -p'abcd1234!' < db/window_outside_export.sql
+   ```
+   如果本机 MySQL 账号或密码不同，请先修改 `.env`，再用对应账号导入。
+4. 启动桌面版：
+   ```bash
+   npm start
+   ```
+   桌面版是 Electron 多窗口应用，Windows 上会弹出主菜单和房间窗口；在 WSL 内直接跑 Linux Electron 看不到窗口时，请在 Windows 终端进入同一项目目录执行 `npm install && npm start`。
+5. 验证命令：
+   ```bash
+   npm run lint
+   npm run typecheck
+   npm test
+   npm run build
+   ```
+6. 演示账号：游戏使用本地档案，无需登录账号密码；首次启动会自动创建「默认档案」，导出的演示数据库里也已有「默认档案」与演示进度可直接试玩。
+
+> 说明：`.env` 是本地演示配置，已按要求随包提供；`.gitignore` 忽略的是 `node_modules/`、`dist/`、`release/`、`.next/`、`coverage/`、日志、`*.tsbuildinfo`、`*.exe` 与 `*.lnk` 等可重新生成或本机专用内容。本地 Windows 快捷启动器（若存在）依赖本机 `../.win-electron-runtime`，其他环境请以 `npm start` 为准。
+
 ## 环境要求
 
 - Node.js 20+（开发验证版本：Node.js 24.21、npm 12）
@@ -117,39 +144,28 @@ ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ node node_modules/electr
 
 ### 2. 配置数据库
 
-确认 WSL 中 MySQL 正在运行，并授权可通过 TCP 登录的账号（示例使用 `mysqlAdmin`，可按实际修改）：
+确认 WSL 中 MySQL 正在运行，并授权可通过 TCP 登录的账号（本地演示配置使用 `mysqlAdmin / abcd1234!`）：
 
 ```bash
 sudo service mysql status
 ```
 
-复制环境变量模板并填写本机数据库密码（`.env` 已被 `.gitignore` 忽略，不会提交）：
-
-```bash
-cp .env.example .env
-# 编辑 .env：
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_NAME=window_outside
-# DB_USER=mysqlAdmin
-# DB_PASSWORD=你的密码
-# TEST_DB_NAME=window_outside_test
-```
+项目根目录已随包提供本地演示用 `.env`（`DB_HOST=127.0.0.1`、`DB_PORT=3306`、`DB_NAME=window_outside`、`DB_USER=mysqlAdmin`、`DB_PASSWORD=abcd1234!`、`TEST_DB_NAME=window_outside_test`）。如果本机数据库账号或密码不同，编辑 `.env` 即可，也可参考 `.env.example`。
 
 初始化数据库（任选其一）：
 
 ```bash
 # 方式 A：用初始化脚本建库建表（应用启动时自动执行剩余迁移与关卡种子导入）
-mysql -h127.0.0.1 -P3306 -umysqlAdmin -p < db/schema.sql
+mysql -h127.0.0.1 -P3306 -umysqlAdmin -p'abcd1234!' < db/schema.sql
 
-# 方式 B：直接导入已导出的完整数据库（含表结构、迁移记录、成就、12 关）
-mysql -h127.0.0.1 -P3306 -umysqlAdmin -p < db/window_outside_export.sql
+# 方式 B（推荐）：直接导入已导出的完整数据库（含建表语句与演示数据）
+mysql -h127.0.0.1 -P3306 -umysqlAdmin -p'abcd1234!' < db/window_outside_export.sql
 ```
 
 重新导出数据库（结构 + 数据）：
 
 ```bash
-mysqldump -h127.0.0.1 -P3306 -umysqlAdmin -p \
+mysqldump -h127.0.0.1 -P3306 -umysqlAdmin -p'abcd1234!' \
   --databases window_outside \
   --single-transaction --routines --triggers \
   --default-character-set=utf8mb4 \
@@ -168,7 +184,7 @@ npm start
 
 ### 4. （可选）启动 Next.js Web 预览
 
-> Web 版只是可选的浏览器预览/演示形态，**不是正式交付形态**；Electron 桌面版的运行与打包均不依赖 Next.js 服务。正式运行请直接使用上面的 Electron 桌面版或项目根目录的 `窗口之外.exe` 快捷启动器。
+> Web 版只是可选的浏览器预览/演示形态，**不是正式交付形态**；Electron 桌面版的运行与打包均不依赖 Next.js 服务。正式运行请直接使用上面的 Electron 桌面版（`npm start`）或本机 Windows 快捷启动器。
 
 Web 版复用同一套 `src/core`、`src/app`、`src/infra` 逻辑和同一个 MySQL 数据库 `window_outside`；房间窗口在网页中表现为可拖拽的虚拟桌面窗口，仍然支持对齐吸附、跨房间通行与 12 关。
 
@@ -180,7 +196,7 @@ npm run web:build && npm run web:start   # 可选：生产构建并启动
 
 Next.js 服务端路由位于 `pages/api/`：
 
-- `GET /api/bootstrap`：读取档案、关卡进度、成就、设置、题库与关卡配置
+- `GET /api/bootstrap`：读取档案、关卡进度、成就、设置与关卡配置
 - `POST /api/menu-action`：切换档案、语言、主题、提醒设置等
 - `POST /api/complete-level`：保存通关成绩、最佳记录与成就
 
